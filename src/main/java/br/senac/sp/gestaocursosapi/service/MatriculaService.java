@@ -8,6 +8,7 @@ import br.senac.sp.gestaocursosapi.model.Matricula;
 import br.senac.sp.gestaocursosapi.repository.AlunoRepository;
 import br.senac.sp.gestaocursosapi.repository.CursoRepository;
 import br.senac.sp.gestaocursosapi.repository.MatriculaRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -29,6 +30,10 @@ public class MatriculaService {
     }
 
     public MatriculaResponseDTO criar(MatriculaRequestDTO dto) {
+        if (matriculaRepository.existsByAlunoIdAndCursoId(dto.alunoId(), dto.cursoId())) {
+            throw new DataIntegrityViolationException("O aluno já está matriculado neste curso.");
+        }
+
         Aluno aluno = alunoRepository.findById(dto.alunoId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Aluno não encontrado com ID: " + dto.alunoId()));
         Curso curso = cursoRepository.findById(dto.cursoId())
